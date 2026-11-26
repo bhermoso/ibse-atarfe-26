@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IBSE (Eduardo Bericat) · Andalucía y Atarfe</title>
+<style>
+  :root {
+    --bg-page: #ffffff;
+    --bg-soft: #f8fafc;
+    --border-line: #e2e8f0;
+    --text-ink: #0f172a;
+    --text-body: #334155;
+    --text-muted: #64748b;
+
+    /* Paleta estricta del Distrito Sanitario Granada Metropolitano */
+    --gm-azul: #005587;
+    --gm-azul-oscuro: #00385c;
+    --gm-teal: #00857c;
+    --gm-verde: #78be20;
+    --gm-naranja: #e87722;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg-page);
+    color: var(--text-ink);
+    line-height: 1.65;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border-line);
+  }
+
+  .header-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0.9rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .brand-title { font-weight: 800; color: var(--gm-azul); font-size: 1rem; }
+  .brand-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+  nav a {
+    text-decoration: none;
+    color: var(--text-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.4rem 0.75rem;
+    border-radius: 8px;
+  }
+
+  nav a:hover { background: var(--bg-soft); color: var(--gm-azul); }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  .hero {
+    background: var(--bg-soft);
+    border: 1px solid var(--border-line);
+    border-left: 6px solid var(--gm-azul);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2.2rem;
+    display: grid;
+    grid-template-columns: 1.15fr 1.15fr;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--gm-teal);
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    font-size: clamp(1.6rem, 2.5vw, 2.15rem);
+    font-weight: 800;
+    color: var(--gm-azul-oscuro);
+    line-height: 1.2;
+    margin-bottom: 0.85rem;
+  }
+
+  .hero p { color: var(--text-body); font-size: 0.95rem; margin-bottom: 0.85rem; }
+
+  .gauges-side-by-side {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .gauge-card {
+    background: #ffffff;
+    border: 1px solid var(--border-line);
+    border-radius: 14px;
+    padding: 1.1rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .gauge-card-title {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 0.35rem;
+    min-height: 2.1em;
+    display: flex;
+    align-items: center;
+  }
+
+  .gauge-box {
+    position: relative;
+    width: 190px;
+    height: 110px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .gauge-box svg {
+    width: 190px;
+    height: 110px;
+    overflow: visible;
+  }
+
+  .gauge-arc-bg {
+    fill: none;
+    stroke: #e2e8f0;
+    stroke-width: 14;
+    stroke-linecap: round;
+  }
+
+  .gauge-arc-val {
+    fill: none;
+    stroke-width: 14;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .gauge-readout {
+    position: absolute;
+    bottom: 2px;
+    text-align: center;
+  }
+
+  .gauge-num {
+    font-size: 1.85rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .gauge-sub {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+  }
+
+  .gauge-meta {
+    margin-top: 0.65rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--border-line);
+    width: 100%;
+    font-size: 0.74rem;
+    color: var(--text-body);
+    line-height: 1.35;
+  }
+
+  .sec-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--gm-azul-oscuro);
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--border-line);
+    margin: 2.4rem 0 1.2rem;
+  }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.15rem; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.2rem; }
+
+  .card {
+    background: #ffffff;
+    border: 1px solid var(--border-line);
+    border-radius: 14px;
+    padding: 1.4rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -12px rgba(0, 56, 92, 0.16); }
+
+  .factor-card { border-top: 4px solid var(--accent); }
+  .factor-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .factor-name { font-size: 1.12rem; font-weight: 800; color: var(--text-ink); }
+  .factor-tag { font-size: 0.76rem; font-weight: 700; color: var(--accent); }
+  .factor-score { font-size: 2rem; font-weight: 800; color: var(--accent); line-height: 1.15; margin: 0.35rem 0; }
+
+  .track { height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 0.55rem 0 0.85rem; }
+  .fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 1.1s ease; }
+
+  .block-label { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gm-azul); margin-top: 0.65rem; margin-bottom: 0.2rem; }
+  .card p { font-size: 0.88rem; color: var(--text-body); }
+
+  .warn-card {
+    border-left: 4px solid var(--gm-naranja);
+    background: var(--bg-soft);
+  }
+
+  .data-table { width: 100%; border-collapse: collapse; background: #ffffff; border: 1px solid var(--border-line); border-radius: 14px; overflow: hidden; }
+  .data-table th, .data-table td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(--border-line); font-size: 0.88rem; vertical-align: top; }
+  .data-table th { background: var(--bg-soft); color: var(--gm-azul-oscuro); font-weight: 700; }
+
+  .pill-ok {
+    display: inline-block;
+    background: #f0fdf4;
+    color: var(--gm-teal);
+    border: 1px solid #bbf7d0;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .pill-caution {
+    display: inline-block;
+    background: #fff7ed;
+    color: var(--gm-naranja);
+    border: 1px solid #fed7aa;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  footer { margin-top: 3rem; padding: 1.4rem; text-align: center; font-size: 0.8rem; color: var(--text-muted); background: var(--bg-soft); border-top: 1px solid var(--border-line); }
+
+  @media (max-width: 980px) { .hero { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .gauges-side-by-side { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-wrap">
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="18" cy="18" r="16" fill="#f8fafc" stroke="#005587" stroke-width="2"/>
+        <circle cx="18" cy="11" r="3.8" fill="#005587"/>
+        <circle cx="11.5" cy="22" r="3.8" fill="#78be20"/>
+        <circle cx="24.5" cy="22" r="3.8" fill="#e87722"/>
+      </svg>
+      <div>
+        <div class="brand-title">COMPÁS · Índice de Bienestar Socioemocional (IBSE)</div>
+        <div class="brand-sub">Marco de Eduardo Bericat · Factores y Límites de Comparación</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#indice">Semicírculos</a>
+      <a href="#factores">4 Factores</a>
+      <a href="#comparabilidad">Comparabilidad</a>
+      <a href="#datos">Registros y Fuentes</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+
+  <section id="indice" class="hero">
+    <div>
+      <div class="eyebrow">Marco Teórico · Eduardo Bericat</div>
+      <h1>Índice de Bienestar Socioemocional (IBSE)</h1>
+      <p>
+        El <strong>IBSE</strong>, diseñado por <strong>Eduardo Bericat</strong> en una escala de <strong>0 a 100</strong> (donde puntuaciones más altas expresan mayor bienestar socioemocional), mide el bienestar socioemocional a partir de cuatro factores que se integran en un valor global.
+      </p>
+      <p>
+        <strong>Lectura del índice en su conjunto:</strong> la puntuación global sintetiza el nivel agregado (media de los cuatro factores), pero exige revisar cada factor por separado: un nivel alto en una dimensión puede compensar parcial o totalmente un nivel bajo en otra.
+      </p>
+    </div>
+
+    <div class="gauges-side-by-side">
+      <div class="gauge-card" style="border-top: 4px solid var(--gm-azul);">
+        <div class="gauge-card-title">Andalucía · Adultos (≥ 16 años)<br>VI EAS 2022/2023</div>
+        <div class="gauge-box">
+          <svg viewBox="0 0 190 110" aria-hidden="true">
+            <path class="gauge-arc-bg" d="M 18 96 A 77 77 0 0 1 172 96"></path>
+            <path class="gauge-arc-val" id="arcAndalucia" style="stroke:var(--gm-azul);" d="M 18 96 A 77 77 0 0 1 172 96"></path>
+          </svg>
+          <div class="gauge-readout">
+            <div class="gauge-num" style="color:var(--gm-azul-oscuro);" id="andCounter">0,00</div>
+            <div class="gauge-sub">Global / 100 (PESMAA)</div>
+          </div>
+        </div>
+        <div class="gauge-meta">
+          Hombres: <strong>78,01</strong> · Mujeres: <strong>73,98</strong>
+        </div>
+      </div>
+
+      <div class="gauge-card" style="border-top: 4px solid var(--gm-teal);">
+        <div class="gauge-card-title">Atarfe · Muestra Válida (n = 811)<br>Universo 13+ años</div>
+        <div class="gauge-box">
+          <svg viewBox="0 0 190 110" aria-hidden="true">
+            <path class="gauge-arc-bg" d="M 18 96 A 77 77 0 0 1 172 96"></path>
+            <path class="gauge-arc-val" id="arcAtarfe" style="stroke:var(--gm-teal);" d="M 18 96 A 77 77 0 0 1 172 96"></path>
+          </svg>
+          <div class="gauge-readout">
+            <div class="gauge-num" style="color:var(--gm-teal);" id="ataCounter">0,0</div>
+            <div class="gauge-sub">Total 13+ / 100</div>
+          </div>
+        </div>
+        <div class="gauge-meta">
+          H: <strong>64,3</strong> · M: <strong>61,0</strong> · Corte 16+ (n=666): <strong>61,0</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="factores">
+    <h2 class="sec-title">Qué Mide y Cómo se Interpreta Cada Factor (Bericat)</h2>
+    <div class="grid-4">
+      <div class="card factor-card" style="--accent: var(--gm-teal);">
+        <div class="factor-top">
+          <span class="factor-name">Vínculo</span>
+          <span class="factor-tag">Atarfe 13+: 72,4</span>
+        </div>
+        <div class="factor-score" data-val="72.4">0,0</div>
+        <div class="track"><div class="fill" data-w="72.4%"></div></div>
+        <div class="block-label">Qué mide</div>
+        <p>La calidad de las relaciones sociales y el sentido de pertenencia y conexión con los demás.</p>
+        <div class="block-label">Cómo interpretarlo</div>
+        <p>Valores más altos indican mayor integración relacional y menor aislamiento; valores más bajos alertan sobre debilidad vincular o soledad.</p>
+      </div>
+
+      <div class="card factor-card" style="--accent: var(--gm-verde);">
+        <div class="factor-top">
+          <span class="factor-name">Situación</span>
+          <span class="factor-tag">Atarfe 13+: 60,3</span>
+        </div>
+        <div class="factor-score" data-val="60.3">0,0</div>
+        <div class="track"><div class="fill" data-w="60.3%"></div></div>
+        <div class="block-label">Qué mide</div>
+        <p>La valoración de la situación vital y de las condiciones y experiencia cotidiana percibidas.</p>
+        <div class="block-label">Cómo interpretarlo</div>
+        <p>Valores más altos indican una apreciación más favorable de la situación vital; valores más bajos reflejan mayor tensión o desajuste cotidiano.</p>
+      </div>
+
+      <div class="card factor-card" style="--accent: var(--gm-naranja);">
+        <div class="factor-top">
+          <span class="factor-name">Control</span>
+          <span class="factor-tag">Atarfe 13+: 51,1</span>
+        </div>
+        <div class="factor-score" data-val="51.1">0,0</div>
+        <div class="track"><div class="fill" data-w="51.1%"></div></div>
+        <div class="block-label">Qué mide</div>
+        <p>El grado de control percibido sobre la propia vida y la capacidad de afrontar el entorno y las demandas diarias.</p>
+        <div class="block-label">Cómo interpretarlo</div>
+        <p>Valores más altos señalan mayor dominio percibido, energía y tranquilidad; valores más bajos apuntan a sobrecarga o menor control percibido.</p>
+      </div>
+
+      <div class="card factor-card" style="--accent: var(--gm-azul);">
+        <div class="factor-top">
+          <span class="factor-name">Persona</span>
+          <span class="factor-tag">Atarfe 13+: 65,0</span>
+        </div>
+        <div class="factor-score" data-val="65.0">0,0</div>
+        <div class="track"><div class="fill" data-w="65.0%"></div></div>
+        <div class="block-label">Qué mide</div>
+        <p>La dimensión personal del bienestar: la fortaleza del yo, la autovaloración y la actitud hacia uno mismo y el futuro.</p>
+        <div class="block-label">Cómo interpretarlo</div>
+        <p>Valores más altos reflejan mayor seguridad, autoestima y actitud personal favorable; valores más bajos indican menor bienestar personal.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="comparabilidad">
+    <h2 class="sec-title">Por Qué No Puede Compararse Todo Como Si Fuera Equivalente</h2>
+    <div class="grid-2">
+      <div class="card warn-card">
+        <div class="block-label">13+ años vs. 16+ años en Atarfe</div>
+        <p>El cálculo estructurado de 16+ años (<strong>61,0</strong>; n = 666 válidas) y la tabla de 13+ años (<strong>62,2</strong>; n = 811 válidas, con 145 casos de 13–15 años) abarcan universos distintos y no son intercambiables.</p>
+      </div>
+
+      <div class="card warn-card">
+        <div class="block-label">Tramos de 65+ sin desglose simétrico</div>
+        <p>En la VI EAS 2022/2023 abierta figuran valores por sexo para 65–74 (H 74,6 · M 70,0) y 75+ (H 69,5 · M 61,8), pero sin total del tramo ni desglose idéntico en el Monitor de Atarfe (donde 65+ agrupa 144 casos con total 63,3 sin cruce edad × sexo).</p>
+      </div>
+
+      <div class="card warn-card">
+        <div class="block-label">Tramos intermedios (16–64 años) no publicados</div>
+        <p>En las publicaciones abiertas de la VI EAS 2022/2023 no existe tabla publicada para los tramos intermedios entre 16 y 64 años.</p>
+      </div>
+
+      <div class="card warn-card">
+        <div class="block-label">Muestra voluntaria y diseño distinto</div>
+        <p>El Monitor de Atarfe es una encuesta voluntaria no probabilística de 2026, mientras que la VI EAS 2022/2023 corresponde a otro diseño muestral y periodo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="datos">
+    <h2 class="sec-title">Valores Registrados y Alcance de Cada Fuente</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Ámbito / Tramo</th>
+          <th>Total</th>
+          <th>Hombres</th>
+          <th>Mujeres</th>
+          <th>Alcance / Observación</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Andalucía · Adultos (≥ 16 años)</strong></td>
+          <td><strong>75,94</strong></td>
+          <td>78,01</td>
+          <td>73,98</td>
+          <td><span class="pill-ok">VI EAS 2022/2023 (PESMAA)</span> · Referencia adulta autonómica; no equivalente a encuesta voluntaria local.</td>
+        </tr>
+        <tr>
+          <td><strong>Andalucía · 16–64 años (tramos intermedios)</strong></td>
+          <td>No publicado</td>
+          <td>No publicado</td>
+          <td>No publicado</td>
+          <td><span class="pill-caution">Sin tabla publicada</span> · No disponible en informes abiertos de la VI EAS 2022/2023.</td>
+        </tr>
+        <tr>
+          <td><strong>Andalucía · 65–74 años</strong></td>
+          <td>—</td>
+          <td>74,6</td>
+          <td>70,0</td>
+          <td><span class="pill-ok">Examen 2025 (VI EAS)</span> · Sin total de tramo publicado en el desglose.</td>
+        </tr>
+        <tr>
+          <td><strong>Andalucía · 75 años o más</strong></td>
+          <td>—</td>
+          <td>69,5</td>
+          <td>61,8</td>
+          <td><span class="pill-ok">Examen 2025 (VI EAS)</span> · Sin total de tramo publicado en el desglose.</td>
+        </tr>
+        <tr>
+          <td><strong>Atarfe · Monitor (n = 811 válidas, 13+)</strong></td>
+          <td><strong>62,2</strong></td>
+          <td>64,3</td>
+          <td>61,0</td>
+          <td><span class="pill-caution">Universo 13+ años</span> · Incluye 13–15 años (Vínculo 72,4 · Situación 60,3 · Control 51,1 · Persona 65,0).</td>
+        </tr>
+        <tr>
+          <td><strong>Atarfe · Monitor (n = 666 válidas, 16+)</strong></td>
+          <td><strong>61,0</strong></td>
+          <td>—</td>
+          <td>—</td>
+          <td><span class="pill-caution">Universo 16+ años</span> · No intercambiable con el total 13+ (62,2).</td>
+        </tr>
+        <tr>
+          <td><strong>Atarfe · Mayores de 65+ (n = 144)</strong></td>
+          <td><strong>63,3</strong></td>
+          <td>—</td>
+          <td>—</td>
+          <td><span class="pill-caution">Grupo 65+ agregado</span> · Vínculo 73,5 · Situación 56,9 · Control 54,9 · Persona 68,1 (sin separar 65–74 y 75+).</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+</div>
+
+<footer>
+  Marco teórico: Índice de Bienestar Socioemocional (IBSE) de Eduardo Bericat · VI EAS 2022/2023 · Documento técnico de Atarfe.
+</footer>
+
+<script>
+  function animateCount(el, target, decimals = 1, ms = 1100) {
+    const start = performance.now();
+    function tick(now) {
+      const p = Math.min((now - start) / ms, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = (target * eased).toFixed(decimals).replace('.', ',');
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function animateSemicircle(arcEl, value) {
+    const totalLen = arcEl.getTotalLength();
+    arcEl.style.strokeDasharray = totalLen;
+    arcEl.style.strokeDashoffset = totalLen;
+    const clamped = Math.max(0, Math.min(100, value));
+    const targetOffset = totalLen * (1 - clamped / 100);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        arcEl.style.strokeDashoffset = targetOffset;
+      });
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    animateCount(document.getElementById('andCounter'), 75.94, 2, 1200);
+    animateCount(document.getElementById('ataCounter'), 62.2, 1, 1200);
+    animateSemicircle(document.getElementById('arcAndalucia'), 75.94);
+    animateSemicircle(document.getElementById('arcAtarfe'), 62.2);
+
+    document.querySelectorAll('.factor-score').forEach(el => {
+      animateCount(el, parseFloat(el.dataset.val), 1, 1100);
+    });
+    setTimeout(() => {
+      document.querySelectorAll('.fill').forEach(bar => {
+        bar.style.width = bar.dataset.w;
+      });
+    }, 120);
+  });
+</script>
+</body>
+</html>
